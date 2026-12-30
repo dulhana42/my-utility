@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>건설기술인 올인원 유틸리티 | CM Smart Hub</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard & Inter Fonts -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#071529',
+                            900: '#0B1F3A',
+                            800: '#122E54',
+                            700: '#1B4072',
+                        },
+                        brand: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            200: '#BFDBFE',
+                            500: '#2563EB',
+                            600: '#1D4ED8',
+                            700: '#1E40AF',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 기본 레이아웃 및 타이포그래피 */
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+            font-family: "Pretendard Variable", Pretendard, Inter, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 탭 전환 애니메이션 */
+        .tab-panel {
+            display: none;
+            animation: panelFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 스크롤바 스타일 */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* 룰렛 캔버스 컨테이너 */
+        #rouletteCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 16px 28px rgba(11, 31, 58, 0.16));
+        }
+
+        /* 포인터 틱 애니메이션 */
+        .pointer-tick {
+            animation: tickBounce 0.1s ease-out;
+        }
+        @keyframes tickBounce {
+            0% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(-14deg); }
+            100% { transform: translateX(-50%) rotate(0deg); }
+        }
+
+        /* 모달 백드롭 */
+        .modal-backdrop {
+            background-color: rgba(7, 21, 41, 0.58);
+            backdrop-filter: blur(5px);
+        }
+
+        /* 버튼 터치 피드백 */
+        .press-effect:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased">
+
+    <!-- ============================================================== -->
+    <!-- 좌측 사이드바 (데스크톱) / 상단 헤더 네비게이션 (모바일) -->
+    <!-- ============================================================== -->
+    <aside class="w-full lg:w-72 bg-navy-900 text-white flex-shrink-0 flex flex-col shadow-2xl z-30 lg:sticky lg:top-0 lg:h-screen border-b lg:border-b-0 lg:border-r border-white/10">
+        <!-- 브랜드 헤더 -->
+        <div class="px-5 py-4 lg:py-6 flex items-center justify-between border-b border-white/10">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-blue-900/50 ring-1 ring-white/20">
+                    <i class="fa-solid fa-helmet-safety text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight text-white leading-snug">건설기술인 유틸리티</h1>
+                    <p class="text-[11px] text-sky-300/90 font-medium tracking-wide">CM SMART WORKSPACE</p>
+                </div>
+            </div>
+            <!-- 모바일 햄버거 버튼 -->
+            <button id="mobileMenuBtn" type="button" class="lg:hidden p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition text-white" aria-label="메뉴 열기">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- 네비게이션 목록 -->
+        <nav id="navMenu" class="hidden lg:flex flex-col flex-1 p-4 gap-2 overflow-y-auto">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-1 pb-1">메뉴</div>
+
+            <button type="button" data-tab="profile" class="nav-btn active flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all text-left w-full bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-lg shadow-blue-950/40">
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                    <i class="fa-solid fa-user-tie"></i>
+                </span>
+                <div class="flex-1">
+                    <div>제작자 소개</div>
+                    <div class="text-[11px] text-blue-100/80 font-normal">프로필 및 활용 안내</div>
+                </div>
+            </button>
+
+            <button type="button" data-tab="career" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all text-left w-full text-slate-300 hover:bg-white/10 hover:text-white">
+                <span class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </span>
+                <div class="flex-1">
+                    <div>건설기술인 경력검토</div>
+                    <div class="text-[11px] text-slate-400 font-normal">PQ/SOQ 자동 판별·중복계산</div>
+                </div>
+            </button>
+
+            <button type="button" data-tab="roulette" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all text-left w-full text-slate-300 hover:bg-white/10 hover:text-white">
+                <span class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center">
+                    <i class="fa-solid fa-dharmachakra"></i>
+                </span>
+                <div class="flex-1">
+                    <div>룰렛 게임</div>
+                    <div class="text-[11px] text-slate-400 font-normal">커피 내기·점심·순서 추첨</div>
+                </div>
+            </button>
+
+            <button type="button" data-tab="calculator" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold transition-all text-left w-full text-slate-300 hover:bg-white/10 hover:text-white">
+                <span class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center">
+                    <i class="fa-solid fa-calculator"></i>
+                </span>
+                <div class="flex-1">
+                    <div>계산기</div>
+                    <div class="text-[11px] text-slate-400 font-normal">일반·경력일수·면적·VAT</div>
+                </div>
+            </button>
+
+            <!-- 하단 보안 및 저장 안내 -->
+            <div class="mt-auto pt-5 border-t border-white/10 hidden lg:block">
+                <div class="bg-navy-800/80 rounded-2xl p-4 border border-white/10 text-xs text-slate-300 leading-relaxed">
+                    <div class="flex items-center gap-2 text-sky-300 font-bold mb-1.5">
+                        <i class="fa-solid fa-shield-halved"></i> 로컬 보안 저장
+                    </div>
+                    모든 경력 데이터와 설정은 사용자의 브라우저(<code class="text-sky-200">LocalStorage</code>)에만 안전하게 보관되며 외부 서버로 전송되지 않습니다.
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- ============================================================== -->
+    <!-- 메인 콘텐츠 래퍼 -->
+    <!-- ============================================================== -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 xl:p-10 max-w-7xl mx-auto w-full">
+
+        <!-- ========================================================== -->
+        <!-- [메뉴 1] 제작자 소개 -->
+        <!-- ========================================================== -->
+        <section id="tab-profile" class="tab-panel active">
+            <!-- 섹션 타이틀 -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200 mb-2">
+                        <i class="fa-solid fa-compass-drafting"></i> CREATOR PROFILE
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">제작자 소개</h2>
+                    <p class="text-slate-500 text-sm mt-1">현장과 본사 건설사업관리(CM) 실무 효율을 높이기 위해 제작된 올인원 도구입니다.</p>
+                </div>
+                <button id="openProfileEditBtn" type="button" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-navy-900 hover:text-brand-600 text-xs font-bold border border-slate-200 hover:border-brand-200 shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> 프로필 편집
+                </button>
+            </div>
+
+            <!-- 프로필 메인 그리드 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+                <!-- 좌측 프로필 메인 카드 -->
+                <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <!-- 블루 그라데이션 배너 -->
+                    <div class="h-36 sm:h-44 bg-gradient-to-r from-navy-900 via-brand-700 to-sky-600 relative overflow-hidden">
+                        <!-- 청사진(Blueprint) 그리드 패턴 -->
+                        <div class="absolute inset-0 opacity-15" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
+                        <div class="absolute -right-10 -top-10 w-52 h-52 rounded-full bg-sky-400/20 blur-2xl"></div>
+                        <div class="absolute bottom-4 right-5 hidden sm:flex items-center gap-2 bg-white/15 backdrop-blur-md text-white text-xs font-semibold px-3.5 py-1.5 rounded-full border border-white/20">
+                            <i class="fa-solid fa-building-shield"></i>
+                            <span id="dispAffiliation">(주)서현 본사 건설사업관리팀</span>
+                        </div>
+                    </div>
+
+                    <div class="px-6 sm:px-8 pb-8 relative">
+                        <!-- 아바타 + 뱃지 -->
+                        <div class="-mt-16 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white p-1.5 shadow-xl border border-slate-100 flex-shrink-0">
+                                <!-- 커스텀 SVG 엔지니어 아바타 -->
+                                <svg viewBox="0 0 120 120" class="w-full h-full rounded-2xl bg-gradient-to-b from-sky-50 to-blue-100" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="60" cy="60" r="52" fill="#DBEAFE" />
+                                    <path d="M20 116 C20 88, 38 78, 60 78 C82 78, 100 88, 100 116 Z" fill="#0B1F3A"/>
+                                    <polygon points="50,78 70,78 60,98" fill="#FFFFFF"/>
+                                    <polygon points="57.5,82 62.5,82 64,104 60,110 56,104" fill="#2563EB"/>
+                                    <circle cx="60" cy="52" r="20" fill="#FDE6D2"/>
+                                    <rect x="45" y="47" width="13" height="8.5" rx="2.5" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+                                    <rect x="62" y="47" width="13" height="8.5" rx="2.5" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+                                    <line x1="58" y1="51" x2="62" y2="51" stroke="#0F172A" stroke-width="2.2"/>
+                                    <path d="M53 61.5 Q60 66.5 67 61.5" fill="none" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                                    <!-- 안전모 -->
+                                    <path d="M35 44 C35 23, 85 23, 85 44 Z" fill="#1D4ED8"/>
+                                    <rect x="31" y="41" width="58" height="5.5" rx="2.75" fill="#0B1F3A"/>
+                                    <rect x="55" y="25" width="10" height="16" rx="3" fill="#38BDF8"/>
+                                </svg>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200/80">
+                                    <i class="fa-solid fa-graduation-cap"></i> <span id="dispBadge1">산업대학원 재학 · AI 연구</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 text-xs font-bold border border-sky-200/80">
+                                    <i class="fa-solid fa-microchip"></i> <span id="dispBadge2">스마트 건설 디지털 전환</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 이름/직책 및 한 줄 소개 -->
+                        <div class="mb-6">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h3 id="dispName" class="text-2xl font-extrabold text-navy-900">건설사업관리팀 팀장</h3>
+                                <span id="dispRoleChip" class="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-100">CM · PQ/SOQ Specialist</span>
+                            </div>
+                            <p id="dispBio" class="text-slate-600 mt-3 text-base leading-relaxed font-medium">
+                                “복잡한 건설기술인 경력검토와 반복되는 실무 계산을 디지털 도구와 AI로 혁신하여, 현장의 안전과 품질에 더 집중할 수 있는 업무 환경을 만듭니다.”
+                            </p>
+                        </div>
+
+                        <hr class="border-slate-100 my-6">
+
+                        <!-- 전문 분야 태그 -->
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">핵심 전문 분야</h4>
+                            <div class="flex flex-wrap gap-2.5">
+                                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 text-navy-900 text-sm font-semibold border border-slate-200/90">
+                                    <i class="fa-solid fa-file-contract text-brand-600"></i> 건설사업관리 SOQ / PQ
+                                </span>
+                                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 text-navy-900 text-sm font-semibold border border-slate-200/90">
+                                    <i class="fa-solid fa-id-card-clip text-brand-600"></i> 건설기술인 경력·등급 검토
+                                </span>
+                                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 text-navy-900 text-sm font-semibold border border-slate-200/90">
+                                    <i class="fa-solid fa-hard-hat text-brand-600"></i> 공정·품질·안전 통합관리
+                                </span>
+                                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 text-navy-900 text-sm font-semibold border border-slate-200/90">
+                                    <i class="fa-solid fa-robot text-brand-600"></i> 건설 업무 자동화 · AI
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 우측 사이드 정보 카드 -->
+                <div class="lg:col-span-4 flex flex-col gap-6">
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex-1">
+                        <h4 class="font-bold text-navy-900 text-base flex items-center gap-2 mb-4">
+                            <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </span>
+                            유틸리티 주요 특징
+                        </h4>
+                        <ul class="space-y-3.5 text-sm text-slate-600">
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5"></i>
+                                <span><strong class="text-navy-900">공고일 기준 경력 판별:</strong> 최근 10년 실적 및 중복 기간을 자동으로 정밀 계산합니다.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5"></i>
+                                <span><strong class="text-navy-900">엑셀(CSV) 내보내기:</strong> 검토 결과를 한 번에 저장해 보고서 작성에 바로 활용합니다.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-check text-brand-500 mt-0.5"></i>
+                                <span><strong class="text-navy-900">실무 전용 계산기:</strong> 경력 가중치 환산, ㎡↔평 변환, 공사비 VAT 역산을 지원합니다.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-brand-700 rounded-3xl shadow-md p-6 text-white relative overflow-hidden">
+                        <div class="absolute -right-6 -bottom-6 text-white/10 text-8xl">
+                            <i class="fa-solid fa-compass-drafting"></i>
+                        </div>
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-sky-300 mb-2">SMART CM VISION</span>
+                        <h4 class="font-bold text-lg mb-2">데이터 기반 건설사업관리</h4>
+                        <p class="text-sm text-blue-100/90 leading-relaxed relative z-10">
+                            단순 반복 검토를 자동화하고, 정확한 데이터 분석으로 입찰 경쟁력과 현장 관리 수준을 함께 높여갑니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 빠른 실행 숏컷 카드 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button type="button" onclick="switchTab('career')" class="group text-left bg-white hover:bg-brand-50/60 rounded-2xl p-5 border border-slate-200 hover:border-brand-300 shadow-sm transition flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-50 group-hover:bg-brand-600 text-brand-600 group-hover:text-white flex items-center justify-center text-xl transition">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-bold text-navy-900 text-sm">경력검토 바로가기</div>
+                        <div class="text-xs text-slate-500 mt-0.5">제외사유·중복일수 자동 분석</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-brand-600 transition"></i>
+                </button>
+
+                <button type="button" onclick="switchTab('roulette')" class="group text-left bg-white hover:bg-brand-50/60 rounded-2xl p-5 border border-slate-200 hover:border-brand-300 shadow-sm transition flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-50 group-hover:bg-sky-600 text-sky-600 group-hover:text-white flex items-center justify-center text-xl transition">
+                        <i class="fa-solid fa-dharmachakra"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-bold text-navy-900 text-sm">룰렛 게임 바로가기</div>
+                        <div class="text-xs text-slate-500 mt-0.5">팀 커피 내기·점심 메뉴 결정</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-sky-600 transition"></i>
+                </button>
+
+                <button type="button" onclick="switchTab('calculator')" class="group text-left bg-white hover:bg-brand-50/60 rounded-2xl p-5 border border-slate-200 hover:border-brand-300 shadow-sm transition flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white flex items-center justify-center text-xl transition">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-bold text-navy-900 text-sm">실무 계산기 바로가기</div>
+                        <div class="text-xs text-slate-500 mt-0.5">일수·면적(㎡/평)·부가세 계산</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-indigo-600 transition"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- [메뉴 2] 건설기술인 경력검토 -->
+        <!-- ========================================================== -->
+        <section id="tab-career" class="tab-panel">
+            <!-- 헤더 + 액션 바 -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200 mb-2">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> CAREER REVIEW ENGINE
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">건설기술인 경력검토</h2>
+                    <p class="text-slate-500 text-sm mt-1">공고일 기준 최근 10년 실적, 중복 기간 제외 순인정일수, 보완·제외 사유를 자동 검토합니다.</p>
+                </div>
+
+                <!-- 공고일 설정 및 빠른 버튼 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+                        <label for="baseDateInput" class="text-xs font-bold text-navy-900 whitespace-nowrap">
+                            <i class="fa-regular fa-calendar-check text-brand-600 mr-1"></i>평가 기준일(공고일)
+                        </label>
+                        <input type="date" id="baseDateInput" class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-1 rounded-lg border border-brand-200 outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button id="loadSampleBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-bold border border-brand-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 예시 데이터
+                    </button>
+                    <button id="exportCsvBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold border border-emerald-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-excel"></i> CSV 저장
+                    </button>
+                    <button id="copySummaryBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold border border-slate-200 transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> 요약 복사
+                    </button>
+                    <button id="clearCareerBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-white text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-bold border border-slate-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> 초기화
+                    </button>
+                </div>
+            </div>
+
+            <!-- 상단 요약 KPI 카드 (5개 지표) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-500">총 검토 건수</span>
+                        <i class="fa-solid fa-folder-open text-slate-300"></i>
+                    </div>
+                    <div class="flex items-baseline gap-1 tabular-nums">
+                        <span id="statTotalCount" class="text-2xl sm:text-3xl font-extrabold text-navy-900">0</span>
+                        <span class="text-xs font-semibold text-slate-400">건</span>
+                    </div>
+                    <p id="statValidCountSub" class="text-[11px] text-slate-400 mt-1">정상 인정 0건</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-white to-brand-50/70 rounded-2xl p-5 border border-brand-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-brand-700">순 인정일수 (중복제외)</span>
+                        <i class="fa-solid fa-calendar-check text-brand-400"></i>
+                    </div>
+                    <div class="flex items-baseline gap-1 tabular-nums">
+                        <span id="statNetValidDays" class="text-2xl sm:text-3xl font-extrabold text-brand-600">0</span>
+                        <span class="text-xs font-semibold text-brand-400">일</span>
+                    </div>
+                    <p id="statNetValidYMD" class="text-[11px] text-brand-700/80 font-medium mt-1">0년 0개월 (단순합 0일)</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-white to-sky-50/70 rounded-2xl p-5 border border-sky-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-sky-700">최근 10년 순인정일</span>
+                        <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+                    </div>
+                    <div class="flex items-baseline gap-1 tabular-nums">
+                        <span id="statRecentDays" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0</span>
+                        <span class="text-xs font-semibold text-sky-500">일</span>
+                    </div>
+                    <p id="statRecentYMD" class="text-[11px] text-sky-700/80 font-medium mt-1">0년 0개월 (공고일 기준)</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-white to-amber-50/70 rounded-2xl p-5 border border-amber-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-amber-700">제외·보완 확인 필요</span>
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                    </div>
+                    <div class="flex items-baseline gap-1 tabular-nums">
+                        <span id="statWarnCount" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</span>
+                        <span class="text-xs font-semibold text-amber-500">건</span>
+                    </div>
+                    <p id="statOverlapNote" class="text-[11px] text-amber-700/80 font-medium mt-1">중복기간 0일 감지</p>
+                </div>
+            </div>
+
+            <!-- 경력 입력 폼 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-navy-900 text-base flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-plus"></i>
+                        </span>
+                        경력증명서 항목 입력
+                    </h3>
+                    <span class="text-xs text-slate-400">* 표시 항목은 필수입니다</span>
+                </div>
+
+                <form id="careerForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">업무 구분</label>
+                        <select id="cType" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-white">
+                            <option value="건설사업관리">건설사업관리 (CM/감리)</option>
+                            <option value="시공">시공</option>
+                            <option value="설계">설계</option>
+                            <option value="안전점검">안전점검·진단</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">발주기관 유형</label>
+                        <select id="cOrgType" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-white">
+                            <option value="공공기관">공공기관 (국가·지자체·공기업)</option>
+                            <option value="민간투자기관">민간투자기관 (BTL/BTO 등)</option>
+                            <option value="민간발주">민간발주 (일반 민간)</option>
+                            <option value="시공사">시공사 (하도급 등)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">참여 시작일 *</label>
+                        <input type="date" id="cStart" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">참여 종료일 *</label>
+                        <input type="date" id="cEnd" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">사업명 (용역/공사명) *</label>
+                        <input type="text" id="cProject" required placeholder="예: ○○고속도로 건설공사 감독권한대행 등 건설사업관리" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">발주자 (정식 명칭) *</label>
+                        <input type="text" id="cClient" required placeholder="예: 국토교통부 대전지방국토관리청" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">인정일 (미입력 시 자동 산정)</label>
+                        <input type="number" id="cDays" min="1" placeholder="초일·말일 산입 자동계산" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">직무분야</label>
+                        <input type="text" id="cJobField" placeholder="예: 토목 / 건축 / 안전관리" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">전문분야</label>
+                        <input type="text" id="cSpecField" placeholder="예: 도로및공항 / 건축시공" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">책임정도</label>
+                        <select id="cRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-white">
+                            <option value="책임건설사업관리기술인">책임건설사업관리기술인</option>
+                            <option value="분야별건설사업관리기술인">분야별건설사업관리기술인</option>
+                            <option value="기술지원기술인">기술지원기술인</option>
+                            <option value="현장대리인">현장대리인</option>
+                            <option value="공사·공무 담당">공사·공무 담당</option>
+                            <option value="설계책임자">설계책임자</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">담당업무 / 비고</label>
+                        <input type="text" id="cTask" placeholder="예: 공정·품질·안전 총괄" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-100 mt-1">
+                        <div class="flex flex-wrap items-center gap-5">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 font-medium">
+                                <input type="checkbox" id="cIsHQ" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300">
+                                <span>본사근무(비상주) 여부</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 font-medium">
+                                <input type="checkbox" id="cIsMissingField" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300">
+                                <span>직무/전문분야 미기재</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="press-effect px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> 경력 항목 추가
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 검토 결과 테이블 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <!-- 필터 & 검색 바 -->
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="font-bold text-navy-900 text-base mr-2 flex items-center gap-2">
+                            <i class="fa-solid fa-table-list text-brand-600"></i> 검토 결과표
+                        </h3>
+                        <button type="button" data-filter="all" class="career-filter-btn active px-3 py-1 rounded-lg text-xs font-bold bg-navy-900 text-white transition">전체</button>
+                        <button type="button" data-filter="ok" class="career-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">정상 인정</button>
+                        <button type="button" data-filter="issue" class="career-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">확인·제외</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-1 md:flex-none">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="careerSearchInput" placeholder="사업명·발주자 검색" class="w-full md:w-48 pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <button id="sortByDateBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-arrow-down-wide-short mr-1"></i>종료일순
+                        </button>
+                        <button id="sortByDaysBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-arrow-down-9-1 mr-1"></i>인정일순
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 반응형 테이블 -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[980px]">
+                        <thead>
+                            <tr class="bg-slate-50/90 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4">구분</th>
+                                <th class="py-3.5 px-4">참여기간</th>
+                                <th class="py-3.5 px-4 text-right">인정일</th>
+                                <th class="py-3.5 px-4">사업명 / 발주자</th>
+                                <th class="py-3.5 px-4">직무·전문분야 / 책임정도</th>
+                                <th class="py-3.5 px-4">최근 10년</th>
+                                <th class="py-3.5 px-4">자동 검토의견</th>
+                                <th class="py-3.5 px-4 text-center">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="careerTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- [메뉴 3] 룰렛 게임 -->
+        <!-- ========================================================== -->
+        <section id="tab-roulette" class="tab-panel">
+            <div class="mb-6">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200 mb-2">
+                    <i class="fa-solid fa-dice"></i> TEAM DECISION WHEEL
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">룰렛 게임</h2>
+                <p class="text-slate-500 text-sm mt-1">팀원 커피 내기, 점심 메뉴 선택, 회의 발표 순서 등을 공정하고 재미있게 결정하세요.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 좌측 룰렛 휠 카드 -->
+                <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8 flex flex-col items-center">
+                    <div id="rouletteStage" class="relative w-full max-w-[400px] aspect-square flex items-center justify-center my-2">
+                        <!-- 상단 당첨 포인터 -->
+                        <div id="roulettePointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg origin-top">
+                            <svg width="38" height="44" viewBox="0 0 38 44">
+                                <polygon points="19,42 3,5 35,5" fill="#EF4444" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                                <circle cx="19" cy="11" r="4" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+
+                        <!-- 고해상도 반응형 캔버스 -->
+                        <canvas id="rouletteCanvas"></canvas>
+
+                        <!-- 중앙 스핀 버튼 -->
+                        <button id="spinBtn" type="button" class="press-effect absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-navy-800 to-navy-950 hover:from-brand-600 hover:to-brand-700 text-white font-extrabold text-sm shadow-2xl border-4 border-white transition flex flex-col items-center justify-center leading-tight z-10">
+                            <i class="fa-solid fa-play text-base mb-0.5 text-sky-300"></i>
+                            <span>SPIN</span>
+                        </button>
+                    </div>
+
+                    <!-- 하단 컨트롤 바 -->
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-3 w-full">
+                        <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 cursor-pointer bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 transition">
+                            <input type="checkbox" id="soundToggle" checked class="w-4 h-4 rounded text-brand-600">
+                            <i class="fa-solid fa-volume-high text-brand-600"></i> 효과음
+                        </label>
+                        <button id="shuffleRouletteBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-shuffle"></i> 순서 섞기
+                        </button>
+                        <button id="spinBtnBottom" type="button" class="press-effect px-8 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-sky-600 hover:from-brand-700 hover:to-sky-700 text-white font-extrabold shadow-lg shadow-brand-600/25 transition">
+                            룰렛 돌리기!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 우측 항목 관리 및 당첨 이력 -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6">
+                        <div class="flex items-center justify-between mb-3.5">
+                            <h3 class="font-bold text-navy-900 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-brand-600"></i> 항목 관리
+                            </h3>
+                            <span id="rouletteCountBadge" class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full font-bold border border-brand-100">0개</span>
+                        </div>
+
+                        <!-- 빠른 프리셋 -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <button type="button" data-preset="coffee" class="preset-btn text-xs px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 font-bold transition border border-slate-200">☕ 커피 내기</button>
+                            <button type="button" data-preset="lunch" class="preset-btn text-xs px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 font-bold transition border border-slate-200">🍱 점심 메뉴</button>
+                            <button type="button" data-preset="meeting" class="preset-btn text-xs px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 font-bold transition border border-slate-200">🎤 발표 순서</button>
+                            <button type="button" data-preset="site" class="preset-btn text-xs px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 font-bold transition border border-slate-200">👷 당번 정하기</button>
+                        </div>
+
+                        <!-- 항목 추가 폼 -->
+                        <form id="addRouletteForm" class="flex gap-2 mb-4">
+                            <input type="text" id="rouletteItemInput" placeholder="항목 입력 (쉼표로 여러 개 가능)" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-brand-600 text-white text-sm font-bold transition whitespace-nowrap">추가</button>
+                        </form>
+
+                        <!-- 항목 목록 -->
+                        <div id="rouletteList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
+                            <button id="resetRouletteBtn" type="button" class="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-bold transition">
+                                기본값 복원
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 최근 당첨 기록 -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-navy-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-500"></i> 최근 당첨 기록
+                            </h4>
+                            <button id="clearRouletteHistoryBtn" type="button" class="text-xs text-slate-400 hover:text-red-500 transition">비우기</button>
+                        </div>
+                        <div id="rouletteHistoryList" class="flex flex-wrap gap-2 text-xs text-slate-400">
+                            <span>아직 당첨 기록이 없습니다.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- [메뉴 4] 계산기 -->
+        <!-- ========================================================== -->
+        <section id="tab-calculator" class="tab-panel">
+            <div class="mb-6">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200 mb-2">
+                    <i class="fa-solid fa-square-root-variable"></i> ENGINEERING CALCULATOR
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">계산기</h2>
+                <p class="text-slate-500 text-sm mt-1">일반 계산기와 건설기술인 실무용 기간·면적·부가세 계산기를 한곳에서 이용하세요.</p>
+            </div>
+
+            <!-- 서브 탭 전환 -->
+            <div class="inline-flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm mb-6">
+                <button type="button" data-subtab="basic" class="calc-subtab active px-5 py-2.5 rounded-xl text-sm font-bold transition bg-brand-600 text-white shadow-sm">
+                    <i class="fa-solid fa-calculator mr-1.5"></i> 일반 계산기
+                </button>
+                <button type="button" data-subtab="cm" class="calc-subtab px-5 py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-navy-900">
+                    <i class="fa-solid fa-ruler-combined mr-1.5"></i> 건설 실무 계산기
+                </button>
+            </div>
+
+            <!-- 서브 탭 1: 일반 계산기 -->
+            <div id="subtab-basic" class="calc-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-6 bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <!-- 디스플레이 -->
+                    <div class="bg-gradient-to-br from-navy-950 to-navy-800 rounded-2xl p-5 text-right mb-5 shadow-inner relative">
+                        <button id="copyCalcResultBtn" type="button" title="결과 복사" class="absolute left-3.5 top-3.5 text-xs text-sky-300/80 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">
+                            <i class="fa-regular fa-copy mr-1"></i>복사
+                        </button>
+                        <div id="calcExpression" class="text-sky-300/80 text-sm h-5 overflow-hidden tabular-nums"></div>
+                        <div id="calcDisplay" class="text-white text-3xl sm:text-4xl font-extrabold tracking-tight overflow-x-auto mt-1.5 tabular-nums">0</div>
+                    </div>
+
+                    <!-- 키패드 -->
+                    <div class="grid grid-cols-4 gap-2.5">
+                        <button type="button" onclick="calcAction('clear')" class="press-effect py-4 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-extrabold text-lg transition">C</button>
+                        <button type="button" onclick="calcAction('backspace')" class="press-effect py-4 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-lg transition"><i class="fa-solid fa-delete-left"></i></button>
+                        <button type="button" onclick="calcAction('percent')" class="press-effect py-4 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-lg transition">%</button>
+                        <button type="button" onclick="calcAction('op', '/')" class="press-effect py-4 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 font-extrabold text-xl transition">÷</button>
+
+                        <button type="button" onclick="calcAction('num', '7')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">7</button>
+                        <button type="button" onclick="calcAction('num', '8')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">8</button>
+                        <button type="button" onclick="calcAction('num', '9')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">9</button>
+                        <button type="button" onclick="calcAction('op', '*')" class="press-effect py-4 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 font-extrabold text-xl transition">×</button>
+
+                        <button type="button" onclick="calcAction('num', '4')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">4</button>
+                        <button type="button" onclick="calcAction('num', '5')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">5</button>
+                        <button type="button" onclick="calcAction('num', '6')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">6</button>
+                        <button type="button" onclick="calcAction('op', '-')" class="press-effect py-4 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 font-extrabold text-xl transition">−</button>
+
+                        <button type="button" onclick="calcAction('num', '1')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">1</button>
+                        <button type="button" onclick="calcAction('num', '2')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">2</button>
+                        <button type="button" onclick="calcAction('num', '3')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">3</button>
+                        <button type="button" onclick="calcAction('op', '+')" class="press-effect py-4 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 font-extrabold text-xl transition">+</button>
+
+                        <button type="button" onclick="calcAction('num', '00')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-lg border border-slate-200/70 transition">00</button>
+                        <button type="button" onclick="calcAction('num', '0')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-bold text-xl border border-slate-200/70 transition">0</button>
+                        <button type="button" onclick="calcAction('dot')" class="press-effect py-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-navy-900 font-extrabold text-xl border border-slate-200/70 transition">.</button>
+                        <button type="button" onclick="calcAction('equals')" class="press-effect py-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xl shadow-md shadow-brand-600/30 transition">=</button>
+                    </div>
+                    <p class="text-xs text-slate-400 text-center mt-4">키보드 숫자, 사칙연산(+, -, *, /), Enter, Backspace, ESC 지원</p>
+                </div>
+
+                <!-- 계산 기록 -->
+                <div class="lg:col-span-6 bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-navy-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-600"></i> 계산 기록
+                            <span class="text-xs font-normal text-slate-400">(클릭하여 불러오기)</span>
+                        </h3>
+                        <button id="clearHistoryBtn" type="button" class="text-xs font-semibold text-slate-400 hover:text-red-600 transition">기록 지우기</button>
+                    </div>
+                    <div id="calcHistoryList" class="space-y-2.5 flex-1 max-h-[420px] overflow-y-auto pr-1">
+                        <p class="text-sm text-slate-400 text-center py-14">계산 기록이 여기에 표시됩니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 서브 탭 2: 건설 실무 계산기 모음 -->
+            <div id="subtab-cm" class="calc-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- 1) 경력 기간 및 가중치 환산기 -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col">
+                    <h3 class="font-bold text-navy-900 text-base mb-1 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </span>
+                        경력 기간 · 가중치 환산
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-5">초일·말일 산입 일수와 PQ 인정 비율(가중치)을 함께 계산합니다.</p>
+
+                    <div class="space-y-3.5 mb-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">시작일</label>
+                            <input type="date" id="cmStartDate" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">종료일</label>
+                            <input type="date" id="cmEndDate" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">인정 가중치 (%)</label>
+                            <select id="cmWeightRatio" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="1.0">100% (유사·동일 직무)</option>
+                                <option value="0.8">80% (비유사/보조 분야)</option>
+                                <option value="0.6">60% (기타 인정 분야)</option>
+                                <option value="0.5">50% (비상주/부분 인정)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto bg-brand-50/80 border border-brand-200/80 rounded-2xl p-4 text-center tabular-nums">
+                        <p class="text-xs font-bold text-slate-500 mb-1">산정 경력 일수 (가중치 적용)</p>
+                        <p id="cmTotalDays" class="text-3xl font-extrabold text-brand-600">0 일</p>
+                        <p id="cmYMD" class="text-xs font-bold text-navy-900 mt-1">0년 0개월 0일</p>
+                        <p id="cmRawDays" class="text-[11px] text-slate-500 mt-1">원래 기간: 0일</p>
+                    </div>
+                </div>
+
+                <!-- 2) 면적·단위 환산기 -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col">
+                    <h3 class="font-bold text-navy-900 text-base mb-1 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-vector-square"></i>
+                        </span>
+                        면적 단위 환산 (㎡ ↔ 평 ↔ ha)
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-5">한 칸에 값을 입력하면 나머지 단위로 즉시 환산됩니다.</p>
+
+                    <div class="space-y-3.5 mb-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">제곱미터 (㎡)</label>
+                            <div class="relative">
+                                <input type="number" id="inputSqm" step="any" placeholder="예: 84.99" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-bold text-navy-900 focus:ring-2 focus:ring-brand-500 outline-none pr-12 tabular-nums">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">㎡</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">평 (pyeong)</label>
+                            <div class="relative">
+                                <input type="number" id="inputPyeong" step="any" placeholder="예: 25.71" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-bold text-brand-600 focus:ring-2 focus:ring-brand-500 outline-none pr-12 tabular-nums">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">평</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">헥타르 (ha)</label>
+                            <div class="relative">
+                                <input type="number" id="inputHa" step="any" placeholder="예: 0.0085" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-bold text-sky-700 focus:ring-2 focus:ring-brand-500 outline-none pr-12 tabular-nums">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">ha</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+                        <p class="text-[11px] font-bold text-slate-400 mb-2">자주 쓰는 기준 면적</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setSqm(59)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-bold transition">59㎡</button>
+                            <button type="button" onclick="setSqm(84)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-bold transition">84㎡</button>
+                            <button type="button" onclick="setSqm(114)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-bold transition">114㎡</button>
+                            <button type="button" onclick="setSqm(3305.785)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-bold transition">1,000평</button>
+                            <button type="button" onclick="setSqm(10000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-bold transition">1ha</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3) 공사비·용역비 부가세(VAT) 계산기 -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 flex flex-col">
+                    <h3 class="font-bold text-navy-900 text-base mb-1 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-won-sign"></i>
+                        </span>
+                        공사비 · 용역비 VAT 계산기
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-5">금액 입력 후 부가세(10%) 포함/별도 기준을 선택해 즉시 분리합니다.</p>
+
+                    <div class="space-y-3.5 mb-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">금액 입력 (원)</label>
+                            <input type="number" id="vatAmountInput" step="any" placeholder="예: 110000000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-bold text-navy-900 focus:ring-2 focus:ring-brand-500 outline-none tabular-nums">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="vatModeIncluded" class="vat-mode-btn active py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition">부가세 포함 금액</button>
+                            <button type="button" id="vatModeExcluded" class="vat-mode-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">부가세 별도 금액</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm tabular-nums">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 font-medium">공급가액</span>
+                            <span id="vatSupplyDisp" class="font-bold text-navy-900">0 원</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 font-medium">부가세 (10%)</span>
+                            <span id="vatTaxDisp" class="font-bold text-brand-600">0 원</span>
+                        </div>
+                        <hr class="border-slate-200">
+                        <div class="flex justify-between text-base">
+                            <span class="font-bold text-navy-900">합계 금액</span>
+                            <span id="vatTotalDisp" class="font-extrabold text-brand-700">0 원</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- 모달 1: 제작자 프로필 편집 모달 -->
+    <!-- ============================================================== -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-extrabold text-navy-900">제작자 프로필 편집</h3>
+                <button type="button" id="closeProfileModalBtn" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="profileEditForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">이름 / 직책</label>
+                    <input type="text" id="editName" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">소속</label>
+                    <input type="text" id="editAffiliation" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">전문 배지 문구</label>
+                    <input type="text" id="editRoleChip" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">한 줄 소개</label>
+                    <textarea id="editBio" rows="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" id="cancelProfileEditBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">취소</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md transition">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 모달 2: 룰렛 당첨 결과 모달 -->
+    <!-- ============================================================== -->
+    <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-7 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+                🎉
+            </div>
+            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">WINNER RESULT</p>
+            <h3 id="winnerText" class="text-2xl font-extrabold text-navy-900 mb-6 break-words">당첨 항목</h3>
+            <div class="flex flex-col gap-2.5">
+                <button id="removeWinnerBtn" type="button" class="w-full py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-sm transition">
+                    <i class="fa-solid fa-trash-can mr-1.5"></i> 당첨 항목 제외하고 계속하기
+                </button>
+                <button id="closeWinnerModalBtn" type="button" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 모달 3: 공통 확인(Confirm 대체) 모달 -->
+    <!-- ============================================================== -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 id="confirmTitle" class="text-lg font-extrabold text-navy-900 mb-1.5">확인</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 mb-6">진행하시겠습니까?</p>
+            <div class="flex gap-2.5">
+                <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">취소</button>
+                <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-md transition">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 커스텀 알림 토스트 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-navy-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/10 text-sm font-semibold flex items-center gap-2.5 max-w-[90vw]">
+        <i class="fa-solid fa-circle-info text-sky-400"></i>
+        <span id="toastMsg">알림 메시지</span>
+    </div>
+
+    <script>
+        /* ==============================================================
+           1. 공통 유틸리티 (토스트, 클립보드, 모달, 탭 네비게이션)
+        ============================================================== */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        // iFrame 환경에서도 안전하게 동작하는 클립보드 복사
+        function copyToClipboard(text, successMsg = '클립보드에 복사되었습니다.') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            } catch (err) {
+                showToast('복사 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 브라우저 confirm()을 대체하는 커스텀 확인 모달
+        let _confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            _confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            _confirmCallback = null;
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (typeof _confirmCallback === 'function') _confirmCallback();
+            _confirmCallback = null;
+        });
+
+        // 모바일 메뉴 토글
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navMenu = document.getElementById('navMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('hidden');
+            navMenu.classList.toggle('flex');
+        });
+
+        // SPA 탭 전환 함수
+        function switchTab(target) {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            navButtons.forEach(b => {
+                const isTarget = b.dataset.tab === target;
+                const iconBox = b.querySelector('span');
+                const subText = b.querySelector('div > div:last-child');
+                if (isTarget) {
+                    b.classList.add('active', 'bg-gradient-to-r', 'from-brand-600', 'to-brand-500', 'text-white', 'shadow-lg', 'shadow-blue-950/40');
+                    b.classList.remove('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+                    if (iconBox) { iconBox.classList.add('bg-white/15'); iconBox.classList.remove('bg-white/5'); }
+                    if (subText) { subText.classList.add('text-blue-100/80'); subText.classList.remove('text-slate-400'); }
+                } else {
+                    b.classList.remove('active', 'bg-gradient-to-r', 'from-brand-600', 'to-brand-500', 'text-white', 'shadow-lg', 'shadow-blue-950/40');
+                    b.classList.add('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+                    if (iconBox) { iconBox.classList.remove('bg-white/15'); iconBox.classList.add('bg-white/5'); }
+                    if (subText) { subText.classList.remove('text-blue-100/80'); subText.classList.add('text-slate-400'); }
+                }
+            });
+
+            tabPanels.forEach(p => p.classList.remove('active'));
+            const panel = document.getElementById(`tab-${target}`);
+            if (panel) panel.classList.add('active');
+
+            if (window.innerWidth < 1024) {
+                navMenu.classList.add('hidden');
+                navMenu.classList.remove('flex');
+            }
+            if (target === 'roulette') {
+                setTimeout(resizeAndDrawRoulette, 30);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        /* ==============================================================
+           2. [메뉴 1] 제작자 프로필 편집 및 저장
+        ============================================================== */
+        const PROFILE_KEY = 'cm_hub_profile_v2';
+        const defaultProfile = {
+            name: '건설사업관리팀 팀장',
+            affiliation: '(주)서현 본사 건설사업관리팀',
+            roleChip: 'CM · PQ/SOQ Specialist',
+            bio: '“복잡한 건설기술인 경력검토와 반복되는 실무 계산을 디지털 도구와 AI로 혁신하여, 현장의 안전과 품질에 더 집중할 수 있는 업무 환경을 만듭니다.”'
+        };
+
+        function loadProfile() {
+            let p = { ...defaultProfile };
+            try {
+                const saved = JSON.parse(localStorage.getItem(PROFILE_KEY));
+                if (saved) p = { ...p, ...saved };
+            } catch (e) {}
+            document.getElementById('dispName').textContent = p.name;
+            document.getElementById('dispAffiliation').textContent = p.affiliation;
+            document.getElementById('dispRoleChip').textContent = p.roleChip;
+            document.getElementById('dispBio').textContent = p.bio;
+            return p;
+        }
+
+        const profileModal = document.getElementById('profileModal');
+        document.getElementById('openProfileEditBtn').addEventListener('click', () => {
+            const p = loadProfile();
+            document.getElementById('editName').value = p.name;
+            document.getElementById('editAffiliation').value = p.affiliation;
+            document.getElementById('editRoleChip').value = p.roleChip;
+            document.getElementById('editBio').value = p.bio;
+            profileModal.classList.remove('hidden');
+            profileModal.classList.add('flex');
+        });
+        function closeProfileModal() {
+            profileModal.classList.add('hidden');
+            profileModal.classList.remove('flex');
+        }
+        document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfileModal);
+        document.getElementById('cancelProfileEditBtn').addEventListener('click', closeProfileModal);
+
+        document.getElementById('profileEditForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const updated = {
+                name: document.getElementById('editName').value.trim(),
+                affiliation: document.getElementById('editAffiliation').value.trim(),
+                roleChip: document.getElementById('editRoleChip').value.trim(),
+                bio: document.getElementById('editBio').value.trim()
+            };
+            try { localStorage.setItem(PROFILE_KEY, JSON.stringify(updated)); } catch (err) {}
+            loadProfile();
+            closeProfileModal();
+            showToast('제작자 프로필이 저장되었습니다.');
+        });
+
+        /* ==============================================================
+           3. [메뉴 2] 건설기술인 경력검토 로직 (중복기간 제외 & 공고일 기준)
+        ============================================================== */
+        const CAREER_KEY = 'cm_hub_careers_v2';
+        let careerItems = [];
+        let careerFilter = 'all';
+
+        // 발주처 약칭 의심 키워드
+        const abbrKeywords = ['대전청', '서울청', '원주청', '익산청', '부산청', '충북도', '충남도', '경기도', '강원도', '경북도', '경남도', '전북도', '전남도', '제주도', '국토청'];
+
+        function formatDateISO(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        // 초일·말일 산입 일수 계산 (UTC 기준 시차 오차 방지)
+        function parseUTCDate(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return Date.UTC(y, m - 1, d);
+        }
+
+        function calcInclusiveDays(startStr, endStr) {
+            if (!startStr || !endStr) return 0;
+            const s = parseUTCDate(startStr);
+            const e = parseUTCDate(endStr);
+            if (isNaN(s) || isNaN(e) || e < s) return 0;
+            return Math.floor((e - s) / 86400000) + 1;
+        }
+
+        // 일수 -> 년/개월/일 (365/30 환산)
+        function daysToYMD(days) {
+            const y = Math.floor(days / 365);
+            const rem = days % 365;
+            const m = Math.floor(rem / 30);
+            const d = rem % 30;
+            return `${y}년 ${m}개월 ${d}일`;
+        }
+
+        // 기간 배열 병합하여 중복 제외한 순일수 계산
+        function calcMergedDays(intervals) {
+            if (!intervals.length) return 0;
+            const sorted = intervals
+                .filter(iv => iv.end >= iv.start)
+                .sort((a, b) => a.start - b.start);
+            if (!sorted.length) return 0;
+
+            const merged = [{ ...sorted[0] }];
+            for (let i = 1; i < sorted.length; i++) {
+                const last = merged[merged.length - 1];
+                // 하루 차이(연속 날짜) 또는 겹침 병합
+                if (sorted[i].start <= last.end + 86400000) {
+                    last.end = Math.max(last.end, sorted[i].end);
+                } else {
+                    merged.push({ ...sorted[i] });
+                }
+            }
+            return merged.reduce((acc, iv) => acc + Math.floor((iv.end - iv.start) / 86400000) + 1, 0);
+        }
+
+        function getBaseDateUTC() {
+            const val = document.getElementById('baseDateInput').value;
+            return val ? parseUTCDate(val) : parseUTCDate(formatDateISO(new Date()));
+        }
+
+        // 단일 경력 항목 자동 평가
+        function evaluateCareer(item) {
+            const opinions = [];
+            let isExcluded = false;
+            let needsCheck = false;
+
+            if (item.isHQ) {
+                opinions.push({ text: '본사근무(비상주) 제외 검토', level: 'danger' });
+                isExcluded = true;
+            }
+            if (item.isMissingField || (!item.jobField.trim() && !item.specField.trim())) {
+                opinions.push({ text: '직무·전문분야 미기재', level: 'danger' });
+                isExcluded = true;
+            }
+            if (item.orgType === '시공사') {
+                opinions.push({ text: '시공사 하도급 경력 제외', level: 'danger' });
+                isExcluded = true;
+            }
+            if (item.orgType === '민간투자기관' || item.orgType === '민간발주') {
+                opinions.push({ text: '실적증명·계약서류 보완 필요', level: 'warn' });
+                needsCheck = true;
+            }
+
+            const clientClean = item.client.replace(/\s+/g, '');
+            if (abbrKeywords.some(k => clientClean.includes(k)) || clientClean.length <= 3) {
+                opinions.push({ text: '발주처 정식명칭 확인 필요', level: 'warn' });
+                needsCheck = true;
+            }
+
+            // 공고일(평가 기준일) 기준 최근 10년 기간 계산
+            const baseUTC = getBaseDateUTC();
+            const baseDateObj = new Date(baseUTC);
+            const tenYearsAgoUTC = Date.UTC(baseDateObj.getUTCFullYear() - 10, baseDateObj.getUTCMonth(), baseDateObj.getUTCDate());
+
+            const sUTC = parseUTCDate(item.start);
+            const eUTC = parseUTCDate(item.end);
+            const effEndUTC = Math.min(eUTC, baseUTC);
+
+            let recentDays = 0;
+            let recentStatus = '경과';
+            if (effEndUTC >= tenYearsAgoUTC && sUTC <= baseUTC) {
+                const effStartUTC = Math.max(sUTC, tenYearsAgoUTC);
+                if (effEndUTC >= effStartUTC) {
+                    recentDays = Math.floor((effEndUTC - effStartUTC) / 86400000) + 1;
+                    recentStatus = effStartUTC === sUTC ? '전체 해당' : `일부(${recentDays}일)`;
+                }
+            }
+
+            if (opinions.length === 0) {
+                opinions.push({ text: '정상 인정 가능', level: 'ok' });
+            }
+
+            return {
+                opinions,
+                isExcluded,
+                hasIssue: isExcluded || needsCheck,
+                recentDays,
+                recentStatus,
+                sUTC,
+                eUTC,
+                tenYearsAgoUTC,
+                baseUTC
+            };
+        }
+
+        function saveCareers() {
+            try { localStorage.setItem(CAREER_KEY, JSON.stringify(careerItems)); } catch (e) {}
+        }
+
+        function renderCareerTable() {
+            const tbody = document.getElementById('careerTableBody');
+            const searchQ = document.getElementById('careerSearchInput').value.trim().toLowerCase();
+
+            // 전체 통계 집계 (필터와 무관하게 전체 기준 계산)
+            let rawValidDays = 0;
+            let validCount = 0;
+            let warnCount = 0;
+            const validIntervals = [];
+            const recentIntervals = [];
+
+            const evaluatedList = careerItems.map((item, idx) => {
+                const ev = evaluateCareer(item);
+                if (!ev.isExcluded) {
+                    rawValidDays += item.days;
+                    validCount++;
+                    validIntervals.push({ start: ev.sUTC, end: ev.eUTC });
+
+                    // 최근 10년 구간 클리핑
+                    const rStart = Math.max(ev.sUTC, ev.tenYearsAgoUTC);
+                    const rEnd = Math.min(ev.eUTC, ev.baseUTC);
+                    if (rEnd >= rStart) {
+                        recentIntervals.push({ start: rStart, end: rEnd });
+                    }
+                }
+                if (ev.hasIssue) warnCount++;
+                return { item, idx, ev };
+            });
+
+            const netValidDays = calcMergedDays(validIntervals);
+            const netRecentDays = calcMergedDays(recentIntervals);
+            const overlapDays = Math.max(0, rawValidDays - netValidDays);
+
+            // KPI 업데이트
+            document.getElementById('statTotalCount').textContent = careerItems.length;
+            document.getElementById('statValidCountSub').textContent = `정상·보완 인정 ${validCount}건`;
+            document.getElementById('statNetValidDays').textContent = netValidDays.toLocaleString();
+            document.getElementById('statNetValidYMD').textContent = `${daysToYMD(netValidDays)} (단순합 ${rawValidDays.toLocaleString()}일)`;
+            document.getElementById('statRecentDays').textContent = netRecentDays.toLocaleString();
+            document.getElementById('statRecentYMD').textContent = `${daysToYMD(netRecentDays)} (기준일 대비)`;
+            document.getElementById('statWarnCount').textContent = warnCount;
+            document.getElementById('statOverlapNote').textContent = overlapDays > 0
+                ? `기간 중복 ${overlapDays.toLocaleString()}일 자동 제외됨`
+                : '중복 기간 없음';
+
+            // 필터 & 검색 적용
+            const filtered = evaluatedList.filter(({ item, ev }) => {
+                if (careerFilter === 'ok' && ev.hasIssue) return false;
+                if (careerFilter === 'issue' && !ev.hasIssue) return false;
+                if (searchQ) {
+                    const hay = `${item.project} ${item.client} ${item.jobField} ${item.specField} ${item.role}`.toLowerCase();
+                    if (!hay.includes(searchQ)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-12 text-center text-slate-400 text-sm">
+                            ${careerItems.length === 0
+                                ? '등록된 경력 항목이 없습니다. 상단 폼에 입력하거나 <strong class="text-brand-600">예시 데이터</strong> 버튼을 눌러보세요.'
+                                : '조건에 맞는 검색 결과가 없습니다.'}
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(({ item, idx, ev }) => {
+                const badges = ev.opinions.map(op => {
+                    if (op.level === 'danger') return `<span class="inline-block px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-xs font-bold mr-1 mb-1">${op.text}</span>`;
+                    if (op.level === 'warn') return `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold mr-1 mb-1">${op.text}</span>`;
+                    return `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mr-1 mb-1">${op.text}</span>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-brand-50/40 transition ${ev.isExcluded ? 'bg-red-50/25' : ''}">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-navy-900 text-xs font-bold">${item.type}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap tabular-nums">
+                            <div>${item.start}</div>
+                            <div class="text-slate-400">~ ${item.end}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-extrabold tabular-nums whitespace-nowrap ${ev.isExcluded ? 'text-slate-400 line-through' : 'text-brand-600'}">
+                            ${item.days.toLocaleString()}일
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-navy-900 leading-snug">${item.project}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${item.client} <span class="text-slate-400">(${item.orgType})</span></div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <div class="font-semibold text-slate-700">${item.jobField || '-'} / ${item.specField || '-'}</div>
+                            <div class="text-slate-500 mt-0.5">${item.role}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs font-bold">
+                            ${ev.recentDays > 0
+                                ? `<span class="text-sky-700 bg-sky-50 px-2 py-1 rounded-lg border border-sky-200"><i class="fa-solid fa-check mr-1"></i>${ev.recentStatus}</span>`
+                                : `<span class="text-slate-400">경과</span>`}
+                        </td>
+                        <td class="py-3.5 px-4">${badges}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button type="button" onclick="deleteCareerItem(${idx})" class="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition" title="삭제">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteCareerItem(idx) {
+            careerItems.splice(idx, 1);
+            saveCareers();
+            renderCareerTable();
+            showToast('경력 항목이 삭제되었습니다.');
+        }
+
+        document.getElementById('careerForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const start = document.getElementById('cStart').value;
+            const end = document.getElementById('cEnd').value;
+            if (parseUTCDate(end) < parseUTCDate(start)) {
+                showToast('종료일은 시작일보다 빠를 수 없습니다.');
+                return;
+            }
+            const manualDays = parseInt(document.getElementById('cDays').value, 10);
+            const days = (!isNaN(manualDays) && manualDays > 0) ? manualDays : calcInclusiveDays(start, end);
+
+            careerItems.unshift({
+                type: document.getElementById('cType').value,
+                orgType: document.getElementById('cOrgType').value,
+                start, end, days,
+                project: document.getElementById('cProject').value.trim(),
+                client: document.getElementById('cClient').value.trim(),
+                jobField: document.getElementById('cJobField').value.trim(),
+                specField: document.getElementById('cSpecField').value.trim(),
+                role: document.getElementById('cRole').value,
+                task: document.getElementById('cTask').value.trim(),
+                isHQ: document.getElementById('cIsHQ').checked,
+                isMissingField: document.getElementById('cIsMissingField').checked
+            });
+
+            e.target.reset();
+            saveCareers();
+            renderCareerTable();
+            showToast('경력 항목이 추가되었습니다.');
+        });
+
+        // 예시 데이터 불러오기
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+            careerItems = [
+                {
+                    type: '건설사업관리', orgType: '공공기관',
+                    start: '2023-03-01', end: '2026-08-31', days: 1280,
+                    project: '충북선 고속화 철도건설공사 감독권한대행 등 건설사업관리',
+                    client: '국가철도공단 충청본부',
+                    jobField: '토목', specField: '철도·삭도', role: '책임건설사업관리기술인',
+                    task: 'CM 총괄', isHQ: false, isMissingField: false
+                },
+                {
+                    type: '건설사업관리', orgType: '민간투자기관',
+                    start: '2020-01-15', end: '2023-06-30', days: 1263,
+                    project: '청주 테크노폴리스 복합시설 신축공사 건설사업관리',
+                    client: '(주)청주개발',
+                    jobField: '건축', specField: '건축시공', role: '분야별건설사업관리기술인',
+                    task: '공정 및 품질관리 (기간 일부 중복 예시)', isHQ: false, isMissingField: false
+                },
+                {
+                    type: '시공', orgType: '시공사',
+                    start: '2018-04-01', end: '2019-10-31', days: 579,
+                    project: '오송~청주 도로확장공사 하도급 구간',
+                    client: '대전청',
+                    jobField: '토목', specField: '도로및공항', role: '공사·공무 담당',
+                    task: '현장 시공관리', isHQ: false, isMissingField: false
+                },
+                {
+                    type: '설계', orgType: '공공기관',
+                    start: '2014-01-01', end: '2015-12-31', days: 730,
+                    project: '본사 기술지원 및 제안서(PQ/SOQ) 작성 업무',
+                    client: '충북도',
+                    jobField: '', specField: '', role: '설계책임자',
+                    task: '비상주 기술지원', isHQ: true, isMissingField: true
+                }
+            ];
+            saveCareers();
+            renderCareerTable();
+            showToast('예시 경력 데이터 4건(기간 중복 사례 포함)을 불러왔습니다.');
+        });
+
+        // 전체 초기화 (커스텀 확인 모달)
+        document.getElementById('clearCareerBtn').addEventListener('click', () => {
+            if (careerItems.length === 0) {
+                showToast('초기화할 데이터가 없습니다.');
+                return;
+            }
+            openConfirmModal('전체 초기화', '입력된 모든 경력검토 데이터를 삭제하시겠습니까?', () => {
+                careerItems = [];
+                saveCareers();
+                renderCareerTable();
+                showToast('모든 경력 데이터가 초기화되었습니다.');
+            });
+        });
+
+        // CSV 내보내기 (UTF-8 BOM으로 한글 깨짐 방지)
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            if (careerItems.length === 0) {
+                showToast('내보낼 경력 데이터가 없습니다.');
+                return;
+            }
+            const headers = ['구분', '발주기관유형', '시작일', '종료일', '인정일', '사업명', '발주자', '직무분야', '전문분야', '책임정도', '최근10년', '자동검토의견'];
+            const rows = careerItems.map(item => {
+                const ev = evaluateCareer(item);
+                const opinionStr = ev.opinions.map(o => o.text).join(' / ');
+                return [
+                    item.type, item.orgType, item.start, item.end, item.days,
+                    item.project, item.client, item.jobField, item.specField, item.role,
+                    ev.recentStatus, opinionStr
+                ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+            });
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `건설기술인_경력검토_${document.getElementById('baseDateInput').value || '결과'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV 파일이 다운로드되었습니다.');
+        });
+
+        // 요약 텍스트 복사
+        document.getElementById('copySummaryBtn').addEventListener('click', () => {
+            if (careerItems.length === 0) {
+                showToast('복사할 검토 내역이 없습니다.');
+                return;
+            }
+            const baseDate = document.getElementById('baseDateInput').value;
+            const total = document.getElementById('statTotalCount').textContent;
+            const netDays = document.getElementById('statNetValidDays').textContent;
+            const netYMD = document.getElementById('statNetValidYMD').textContent;
+            const recentDays = document.getElementById('statRecentDays').textContent;
+            const warn = document.getElementById('statWarnCount').textContent;
+
+            const summary = `[건설기술인 경력검토 요약]\n- 평가 기준일(공고일): ${baseDate}\n- 총 검토 건수: ${total}건\n- 중복 제외 순인정일수: ${netDays}일 (${netYMD})\n- 최근 10년 순인정일수: ${recentDays}일\n- 제외·보완 확인 필요: ${warn}건`;
+            copyToClipboard(summary, '검토 요약 텍스트가 복사되었습니다.');
+        });
+
+        // 필터, 검색, 정렬, 기준일 이벤트
+        document.querySelectorAll('.career-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                careerFilter = btn.dataset.filter;
+                document.querySelectorAll('.career-filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-navy-900', 'text-white');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.add('active', 'bg-navy-900', 'text-white');
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                renderCareerTable();
+            });
+        });
+
+        document.getElementById('careerSearchInput').addEventListener('input', renderCareerTable);
+        document.getElementById('baseDateInput').addEventListener('change', renderCareerTable);
+
+        document.getElementById('sortByDateBtn').addEventListener('click', () => {
+            careerItems.sort((a, b) => parseUTCDate(b.end) - parseUTCDate(a.end));
+            renderCareerTable();
+            showToast('종료일 최신순으로 정렬했습니다.');
+        });
+        document.getElementById('sortByDaysBtn').addEventListener('click', () => {
+            careerItems.sort((a, b) => b.days - a.days);
+            renderCareerTable();
+            showToast('인정일 높은순으로 정렬했습니다.');
+        });
+
+        /* ==============================================================
+           4. [메뉴 3] 룰렛 게임 (고해상도 반응형 Canvas + Web Audio)
+        ============================================================== */
+        const roulettePresets = {
+            coffee: ['아메리카노 쏘기', '팀장님 찬스', '막내 면제', '가위바위보', '디저트까지 풀코스', '다음 기회에'],
+            lunch: ['김치찌개', '돈가스', '순대국밥', '중식(짜장·짬뽕)', '제육볶음', '칼국수'],
+            meeting: ['1번 발표', '2번 발표', '3번 발표', '4번 발표', '마지막 발표', '오늘 패스!'],
+            site: ['오전 순찰', '안전일지 작성', '회의실 세팅', '간식 심부름', '마감 점검', '프리패스']
+        };
+        const bluePalette = ['#1D4ED8', '#0B1F3A', '#0284C7', '#2563EB', '#1E3A8A', '#0EA5E9', '#3B82F6', '#0369A1'];
+
+        let rouletteItems = [...roulettePresets.coffee];
+        let rouletteHistory = [];
+        let currentAngle = 0;
+        let isSpinning = false;
+        let lastWinnerIndex = -1;
+
+        const rCanvas = document.getElementById('rouletteCanvas');
+        const rCtx = rCanvas.getContext('2d');
+        const rStage = document.getElementById('rouletteStage');
+
+        // 캔버스 해상도 반응형 맞춤 (HiDPI 대응)
+        function resizeAndDrawRoulette() {
+            const rect = rStage.getBoundingClientRect();
+            const size = Math.max(240, Math.floor(Math.min(rect.width || 380, 400)));
+            const dpr = window.devicePixelRatio || 1;
+            rCanvas.width = size * dpr;
+            rCanvas.height = size * dpr;
+            rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawRoulette(size);
+        }
+
+        function drawRoulette(logicalSize) {
+            const size = logicalSize || (rCanvas.width / (window.devicePixelRatio || 1)) || 380;
+            const cx = size / 2;
+            const cy = size / 2;
+            const outerR = cx - 8;
+            const radius = outerR - 12;
+
+            rCtx.clearRect(0, 0, size, size);
+
+            // 외곽 메탈릭 블루 베젤
+            rCtx.beginPath();
+            rCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+            rCtx.fillStyle = '#0B1F3A';
+            rCtx.fill();
+
+            // 베젤 장식 도트 16개
+            for (let i = 0; i < 16; i++) {
+                const ang = (Math.PI * 2 / 16) * i;
+                const dx = cx + Math.cos(ang) * (outerR - 6);
+                const dy = cy + Math.sin(ang) * (outerR - 6);
+                rCtx.beginPath();
+                rCtx.arc(dx, dy, 2.3, 0, Math.PI * 2);
+                rCtx.fillStyle = i % 2 === 0 ? '#38BDF8' : '#E2E8F0';
+                rCtx.fill();
+            }
+
+            if (rouletteItems.length === 0) {
+                rCtx.beginPath();
+                rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+                rCtx.fillStyle = '#E2E8F0';
+                rCtx.fill();
+                rCtx.fillStyle = '#64748B';
+                rCtx.font = '700 16px Pretendard, sans-serif';
+                rCtx.textAlign = 'center';
+                rCtx.fillText('항목을 추가하세요', cx, cy + 5);
+                return;
+            }
+
+            const arc = (Math.PI * 2) / rouletteItems.length;
+            rouletteItems.forEach((label, i) => {
+                const start = currentAngle + i * arc;
+                const end = start + arc;
+
+                rCtx.beginPath();
+                rCtx.moveTo(cx, cy);
+                rCtx.arc(cx, cy, radius, start, end);
+                rCtx.closePath();
+                rCtx.fillStyle = bluePalette[i % bluePalette.length];
+                rCtx.fill();
+                rCtx.lineWidth = 2.5;
+                rCtx.strokeStyle = '#FFFFFF';
+                rCtx.stroke();
+
+                // 텍스트 렌더링
+                rCtx.save();
+                rCtx.translate(cx, cy);
+                rCtx.rotate(start + arc / 2);
+                rCtx.textAlign = 'right';
+                rCtx.fillStyle = '#FFFFFF';
+                const fontSize = rouletteItems.length > 10 ? 12 : 14;
+                rCtx.font = `700 ${fontSize}px Pretendard, sans-serif`;
+                const text = label.length > 9 ? label.slice(0, 8) + '…' : label;
+                rCtx.fillText(text, radius - 18, 5);
+                rCtx.restore();
+            });
+
+            // 내부 테두리
+            rCtx.beginPath();
+            rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+            rCtx.lineWidth = 3;
+            rCtx.strokeStyle = '#FFFFFF';
+            rCtx.stroke();
+        }
+
+        function playSound(type) {
+            if (!document.getElementById('soundToggle').checked) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!window._audioCtx) window._audioCtx = new AudioCtx();
+                const ctx = window._audioCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+
+                if (type === 'tick') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(680, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.04);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        const t0 = ctx.currentTime + i * 0.085;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        gain.gain.setValueAtTime(0.09, t0);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t0);
+                        osc.stop(t0 + 0.36);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function renderRouletteList() {
+            const list = document.getElementById('rouletteList');
+            document.getElementById('rouletteCountBadge').textContent = `${rouletteItems.length}개`;
+            list.innerHTML = rouletteItems.map((item, idx) => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-sm">
+                    <div class="flex items-center gap-2.5 truncate">
+                        <span class="w-3 h-3 rounded-full flex-shrink-0" style="background-color:${bluePalette[idx % bluePalette.length]}"></span>
+                        <span class="font-semibold text-navy-900 truncate">${item}</span>
+                    </div>
+                    <button type="button" onclick="removeRouletteItem(${idx})" class="text-slate-400 hover:text-red-500 transition pl-2" aria-label="삭제">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+            drawRoulette();
+        }
+
+        function renderRouletteHistory() {
+            const box = document.getElementById('rouletteHistoryList');
+            if (rouletteHistory.length === 0) {
+                box.innerHTML = '<span>아직 당첨 기록이 없습니다.</span>';
+                return;
+            }
+            box.innerHTML = rouletteHistory.slice(0, 12).map((h, i) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 font-bold">
+                    <span class="text-[10px] text-brand-400">#${rouletteHistory.length - i}</span> ${h}
+                </span>
+            `).join('');
+        }
+
+        function removeRouletteItem(idx) {
+            if (isSpinning) return;
+            rouletteItems.splice(idx, 1);
+            renderRouletteList();
+        }
+
+        document.getElementById('addRouletteForm').addEventListener('submit', e => {
+            e.preventDefault();
+            if (isSpinning) return;
+            const input = document.getElementById('rouletteItemInput');
+            const raw = input.value.trim();
+            if (!raw) return;
+            const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+            rouletteItems.push(...parts);
+            input.value = '';
+            renderRouletteList();
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isSpinning) return;
+                rouletteItems = [...roulettePresets[btn.dataset.preset]];
+                renderRouletteList();
+                showToast('룰렛 프리셋이 적용되었습니다.');
+            });
+        });
+
+        document.getElementById('shuffleRouletteBtn').addEventListener('click', () => {
+            if (isSpinning || rouletteItems.length < 2) return;
+            for (let i = rouletteItems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [rouletteItems[i], rouletteItems[j]] = [rouletteItems[j], rouletteItems[i]];
+            }
+            renderRouletteList();
+            showToast('항목 순서를 무작위로 섞었습니다.');
+        });
+
+        document.getElementById('resetRouletteBtn').addEventListener('click', () => {
+            if (isSpinning) return;
+            rouletteItems = [...roulettePresets.coffee];
+            renderRouletteList();
+            showToast('기본 항목으로 복원되었습니다.');
+        });
+
+        document.getElementById('clearRouletteHistoryBtn').addEventListener('click', () => {
+            rouletteHistory = [];
+            renderRouletteHistory();
+        });
+
+        function spinRoulette() {
+            if (isSpinning) return;
+            if (rouletteItems.length < 2) {
+                showToast('최소 2개 이상의 항목을 등록해주세요.');
+                return;
+            }
+            isSpinning = true;
+            const duration = 4000;
+            const startAngle = currentAngle;
+            const totalRotation = Math.PI * 2 * (6 + Math.random() * 5);
+            const startTime = performance.now();
+            let lastSector = -1;
+            const pointerEl = document.getElementById('roulettePointer');
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(elapsed / duration, 1);
+                // 부드러운 감속 (Ease-out Quart)
+                const ease = 1 - Math.pow(1 - t, 4);
+                currentAngle = startAngle + totalRotation * ease;
+                drawRoulette();
+
+                const arc = (Math.PI * 2) / rouletteItems.length;
+                const pointerAngle = (Math.PI * 1.5 - (currentAngle % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
+                const sector = Math.floor(pointerAngle / arc) % rouletteItems.length;
+
+                if (sector !== lastSector) {
+                    playSound('tick');
+                    pointerEl.classList.remove('pointer-tick');
+                    void pointerEl.offsetWidth;
+                    pointerEl.classList.add('pointer-tick');
+                    lastSector = sector;
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    lastWinnerIndex = sector;
+                    const winner = rouletteItems[sector];
+                    rouletteHistory.unshift(winner);
+                    renderRouletteHistory();
+                    playSound('win');
+
+                    document.getElementById('winnerText').textContent = winner;
+                    const modal = document.getElementById('winnerModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('spinBtn').addEventListener('click', spinRoulette);
+        document.getElementById('spinBtnBottom').addEventListener('click', spinRoulette);
+
+        document.getElementById('closeWinnerModalBtn').addEventListener('click', () => {
+            const modal = document.getElementById('winnerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+        document.getElementById('removeWinnerBtn').addEventListener('click', () => {
+            if (lastWinnerIndex >= 0 && lastWinnerIndex < rouletteItems.length) {
+                rouletteItems.splice(lastWinnerIndex, 1);
+                renderRouletteList();
+                showToast('당첨된 항목을 목록에서 제외했습니다.');
+            }
+            const modal = document.getElementById('winnerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        /* ==============================================================
+           5. [메뉴 4] 계산기 (일반 + 경력기간/면적/VAT 실무)
+        ============================================================== */
+        document.querySelectorAll('.calc-subtab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.calc-subtab').forEach(b => {
+                    b.classList.remove('active', 'bg-brand-600', 'text-white', 'shadow-sm');
+                    b.classList.add('text-slate-600');
+                });
+                btn.classList.add('active', 'bg-brand-600', 'text-white', 'shadow-sm');
+                btn.classList.remove('text-slate-600');
+
+                document.querySelectorAll('.calc-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`subtab-${btn.dataset.subtab}`).classList.remove('hidden');
+            });
+        });
+
+        // 일반 계산기 로직
+        let calcExp = '';
+        let calcHistory = [];
+
+        function formatDisplayExp(exp) {
+            if (!exp) return '0';
+            return exp.replace(/\*/g, '×').replace(/\//g, '÷');
+        }
+
+        function updateCalcUI() {
+            document.getElementById('calcDisplay').textContent = formatDisplayExp(calcExp);
+        }
+
+        function calcAction(type, val) {
+            if (type === 'clear') {
+                calcExp = '';
+                document.getElementById('calcExpression').textContent = '';
+            } else if (type === 'backspace') {
+                calcExp = calcExp.slice(0, -1);
+            } else if (type === 'num') {
+                calcExp += val;
+            } else if (type === 'dot') {
+                const lastPart = calcExp.split(/[+\-*/]/).pop();
+                if (!lastPart.includes('.')) calcExp += (lastPart === '' ? '0.' : '.');
+            } else if (type === 'op') {
+                if (calcExp === '' && val !== '-') return;
+                if (/[+\-*/]$/.test(calcExp)) calcExp = calcExp.slice(0, -1) + val;
+                else calcExp += val;
+            } else if (type === 'percent') {
+                try {
+                    const safe = calcExp.replace(/[^0-9+\-*/.()]/g, '') || '0';
+                    const num = Function(`'use strict'; return (${safe}) / 100`)();
+                    calcExp = Number.isFinite(num) ? String(Number(num.toPrecision(12))) : '';
+                } catch (e) {}
+            } else if (type === 'equals') {
+                if (!calcExp) return;
+                try {
+                    const safeExp = calcExp.replace(/[^0-9+\-*/.()]/g, '');
+                    const result = Function(`'use strict'; return (${safeExp})`)();
+                    const formatted = Number.isFinite(result) ? String(Number(result.toPrecision(12))) : '오류';
+                    document.getElementById('calcExpression').textContent = `${formatDisplayExp(safeExp)} =`;
+                    if (formatted !== '오류') {
+                        calcHistory.unshift({ exp: formatDisplayExp(safeExp), res: formatted });
+                        renderCalcHistory();
+                    }
+                    calcExp = formatted === '오류' ? '' : formatted;
+                } catch (e) {
+                    calcExp = '';
+                    document.getElementById('calcDisplay').textContent = '오류';
+                    return;
+                }
+            }
+            updateCalcUI();
+        }
+
+        function reuseCalcResult(val) {
+            calcExp = String(val);
+            updateCalcUI();
+        }
+
+        function renderCalcHistory() {
+            const list = document.getElementById('calcHistoryList');
+            if (calcHistory.length === 0) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-14">계산 기록이 여기에 표시됩니다.</p>`;
+                return;
+            }
+            list.innerHTML = calcHistory.slice(0, 25).map(h => `
+                <button type="button" onclick="reuseCalcResult('${h.res}')" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-brand-50 border border-slate-200/70 hover:border-brand-200 flex items-center justify-between text-sm transition tabular-nums">
+                    <span class="text-slate-500 truncate pr-2">${h.exp} =</span>
+                    <span class="font-extrabold text-navy-900">${Number(h.res).toLocaleString(undefined, { maximumFractionDigits: 8 })}</span>
+                </button>
+            `).join('');
+        }
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            calcHistory = [];
+            renderCalcHistory();
+        });
+
+        document.getElementById('copyCalcResultBtn').addEventListener('click', () => {
+            const val = calcExp || '0';
+            copyToClipboard(val, `계산 결과(${val})가 복사되었습니다.`);
+        });
+
+        // 키보드 입력 지원 (입력 필드 포커스 시 제외)
+        document.addEventListener('keydown', e => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            const isCalcTab = document.getElementById('tab-calculator').classList.contains('active');
+            const isBasicSub = !document.getElementById('subtab-basic').classList.contains('hidden');
+            if (!isCalcTab || !isBasicSub) return;
+
+            if (e.key >= '0' && e.key <= '9') calcAction('num', e.key);
+            else if (['+', '-', '*', '/'].includes(e.key)) calcAction('op', e.key);
+            else if (e.key === '.') calcAction('dot');
+            else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcAction('equals'); }
+            else if (e.key === 'Backspace') calcAction('backspace');
+            else if (e.key === 'Escape') calcAction('clear');
+        });
+
+        // 실무 계산기 1: 경력 기간 + 가중치
+        function updateCMPeriod() {
+            const sStr = document.getElementById('cmStartDate').value;
+            const eStr = document.getElementById('cmEndDate').value;
+            const ratio = parseFloat(document.getElementById('cmWeightRatio').value) || 1;
+            if (!sStr || !eStr) return;
+
+            const rawDays = calcInclusiveDays(sStr, eStr);
+            if (rawDays <= 0) {
+                document.getElementById('cmTotalDays').textContent = '0 일';
+                document.getElementById('cmYMD').textContent = '종료일이 시작일보다 빠릅니다';
+                document.getElementById('cmRawDays').textContent = '원래 기간: 0일';
+                return;
+            }
+            const weightedDays = Math.floor(rawDays * ratio);
+            document.getElementById('cmTotalDays').textContent = `${weightedDays.toLocaleString()} 일`;
+            document.getElementById('cmYMD').textContent = `약 ${daysToYMD(weightedDays)}`;
+            document.getElementById('cmRawDays').textContent = `원래 기간: ${rawDays.toLocaleString()}일 (가중치 ${Math.round(ratio * 100)}%)`;
+        }
+        document.getElementById('cmStartDate').addEventListener('change', updateCMPeriod);
+        document.getElementById('cmEndDate').addEventListener('change', updateCMPeriod);
+        document.getElementById('cmWeightRatio').addEventListener('change', updateCMPeriod);
+
+        // 실무 계산기 2: 면적 3종 양방향 환산 (㎡ ↔ 평 ↔ ha)
+        const PYEONG_FACTOR = 3.305785;
+        const inputSqm = document.getElementById('inputSqm');
+        const inputPyeong = document.getElementById('inputPyeong');
+        const inputHa = document.getElementById('inputHa');
+
+        function setSqm(sqmVal) {
+            if (isNaN(sqmVal) || sqmVal === '') {
+                inputSqm.value = '';
+                inputPyeong.value = '';
+                inputHa.value = '';
+                return;
+            }
+            inputSqm.value = Number(sqmVal.toFixed(4));
+            inputPyeong.value = Number((sqmVal / PYEONG_FACTOR).toFixed(2));
+            inputHa.value = Number((sqmVal / 10000).toFixed(6));
+        }
+
+        inputSqm.addEventListener('input', () => {
+            const v = parseFloat(inputSqm.value);
+            if (isNaN(v)) { inputPyeong.value = ''; inputHa.value = ''; return; }
+            inputPyeong.value = Number((v / PYEONG_FACTOR).toFixed(2));
+            inputHa.value = Number((v / 10000).toFixed(6));
+        });
+        inputPyeong.addEventListener('input', () => {
+            const v = parseFloat(inputPyeong.value);
+            if (isNaN(v)) { inputSqm.value = ''; inputHa.value = ''; return; }
+            const sqm = v * PYEONG_FACTOR;
+            inputSqm.value = Number(sqm.toFixed(2));
+            inputHa.value = Number((sqm / 10000).toFixed(6));
+        });
+        inputHa.addEventListener('input', () => {
+            const v = parseFloat(inputHa.value);
+            if (isNaN(v)) { inputSqm.value = ''; inputPyeong.value = ''; return; }
+            const sqm = v * 10000;
+            inputSqm.value = Number(sqm.toFixed(2));
+            inputPyeong.value = Number((sqm / PYEONG_FACTOR).toFixed(2));
+        });
+
+        // 실무 계산기 3: 공사비/용역비 VAT 계산기
+        let vatMode = 'included'; // 'included' | 'excluded'
+        function updateVatCalc() {
+            const val = parseFloat(document.getElementById('vatAmountInput').value);
+            if (isNaN(val) || val < 0) {
+                document.getElementById('vatSupplyDisp').textContent = '0 원';
+                document.getElementById('vatTaxDisp').textContent = '0 원';
+                document.getElementById('vatTotalDisp').textContent = '0 원';
+                return;
+            }
+            let supply = 0, tax = 0, total = 0;
+            if (vatMode === 'included') {
+                total = Math.round(val);
+                supply = Math.round(val / 1.1);
+                tax = total - supply;
+            } else {
+                supply = Math.round(val);
+                tax = Math.round(val * 0.1);
+                total = supply + tax;
+            }
+            document.getElementById('vatSupplyDisp').textContent = `${supply.toLocaleString()} 원`;
+            document.getElementById('vatTaxDisp').textContent = `${tax.toLocaleString()} 원`;
+            document.getElementById('vatTotalDisp').textContent = `${total.toLocaleString()} 원`;
+        }
+
+        document.getElementById('vatAmountInput').addEventListener('input', updateVatCalc);
+        document.getElementById('vatModeIncluded').addEventListener('click', () => {
+            vatMode = 'included';
+            document.getElementById('vatModeIncluded').className = 'vat-mode-btn active py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition';
+            document.getElementById('vatModeExcluded').className = 'vat-mode-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            updateVatCalc();
+        });
+        document.getElementById('vatModeExcluded').addEventListener('click', () => {
+            vatMode = 'excluded';
+            document.getElementById('vatModeExcluded').className = 'vat-mode-btn active py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition';
+            document.getElementById('vatModeIncluded').className = 'vat-mode-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            updateVatCalc();
+        });
+
+        /* ==============================================================
+           6. 앱 초기화 (window.onload & 리사이즈 대응)
+        ============================================================== */
+        window.addEventListener('load', () => {
+            try {
+                // 오늘 날짜를 평가 기준일 기본값으로 설정
+                const todayISO = formatDateISO(new Date());
+                document.getElementById('baseDateInput').value = todayISO;
+
+                // 프로필 로드
+                loadProfile();
+
+                // 저장된 경력 데이터 복원
+                const savedCareers = JSON.parse(localStorage.getItem(CAREER_KEY));
+                if (Array.isArray(savedCareers)) careerItems = savedCareers;
+                renderCareerTable();
+
+                // 룰렛 초기 렌더링
+                renderRouletteList();
+                renderRouletteHistory();
+                resizeAndDrawRoulette();
+            } catch (err) {
+                console.error('초기화 중 오류:', err);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('tab-roulette').classList.contains('active')) {
+                resizeAndDrawRoulette();
+            }
+        });
+    </script>
+</body>
+</html>
